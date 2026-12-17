@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejamento de PPR</title>
+<meta name="claude:search" content="Ferramenta de planejamento de prótese parcial removível. O profissional marca no odontograma em forma de arcada os dentes presentes, ausentes ou a extrair, inclinações, mobilidade e áreas retentivas, além de toro, condição periodontal e altura lingual, e o app classifica pela classe de Kennedy, escolhe grampos (RPI, RPA, Akers, reverso, em anel, arame, Bonwill), apoios, conector maior, retenção indireta, tipo de suporte (dentossuportada, dentomucossuportada ou mucossuportada) e sequência de preparo de boca, desenhando a estrutura sobre a arcada. Um relato do caso se escreve sozinho a partir do formulário, pode ser editado ou ditado e recebe análise do Claude. Uma seção ilustrada explica as partes de um grampo e cada tipo de grampo, com indicações e contraindicações.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15181c,#eceff2);--mute:light-dark(#5a626c,#a3abb5);
+--band:#23292f;--gum:#e48f9b;--gum2:light-dark(#f6c9cf,#6b3a42);--tooth:#fbf5e6;--toothS:#a89d86;
+--metal:light-dark(#6f7a87,#a9b3bf);--metalF:light-dark(rgba(111,122,135,.32),rgba(169,179,191,.30));
+--ret:light-dark(#2550d8,#7d9bff);--acc:light-dark(#c8324a,#ff8396);
+--panel:light-dark(#f3f1ee,#1b1e21);--line:light-dark(#dedad3,#2e3237);--card:light-dark(#ffffff,#16191c);
+--amb:light-dark(#8a5a00,#f3c06b);--ambbg:light-dark(#fff4dc,#33280f);--redbg:light-dark(#fdecee,#3a1a20);--okbg:light-dark(#eef3ff,#1a2238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+header{background:var(--band);color:#fff;padding:clamp(18px,3vw,34px) max(4vw,16px);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,44px)}
+header p{margin:.35em 0 0;color:#c9d0d7;max-width:60ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+header .seg{border-color:#4a535c;background:#2d343b}
+.seg button{border:0;border-radius:0;min-height:44px;padding:0 16px;background:transparent;color:inherit;font:600 15px Inter,sans-serif;cursor:pointer}
+header .seg button{color:#dfe5ea}
+.seg button[aria-pressed=true]{background:var(--ret);color:#fff}
+.wrap{display:grid;gap:clamp(16px,2.6vw,32px);padding:clamp(16px,2.6vw,30px) max(4vw,16px) 48px;max-width:1400px;margin:0 auto}
+@media(min-width:1080px){.wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:12px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.bar h2{font-size:19px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+svg#arch{width:100%;height:auto;display:block;touch-action:manipulation}
+svg text{font-family:Inter,sans-serif}
+.tg{cursor:pointer;outline:none}
+.tg:focus-visible .to{stroke:#ff7a59;stroke-width:3.5}
+.lab{font-size:13px;font-weight:600;fill:var(--ink)}
+.num{font-size:12px;font-weight:600;fill:#4a4236;pointer-events:none}
+.numA{fill:var(--mute)}
+@media(max-width:560px){.lab{display:none}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button.b{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--ret);border-color:var(--ret);color:#fff}
+:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}
+.det{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.det h3{font-size:17px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+select,input[type=number]{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;height:44px;padding:0 10px;width:100%}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ret);flex:none;margin:0}
+.cond{margin-top:14px}
+.cond h3{font-size:17px;margin-bottom:10px}
+/* plano */
+.sum{background:var(--band);color:#fff;border-radius:16px;padding:18px 20px;display:grid;gap:14px}
+.sum .k{font:700 clamp(30px,4vw,44px)/1 Sora,sans-serif}
+.sum .k small{font:500 17px Inter,sans-serif;color:#c9d0d7;margin-left:6px}
+.sum p{margin:0;color:#d5dbe0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#3a424a;border-radius:12px;overflow:hidden}
+.stats div{background:#2b3238;padding:10px 12px}
+.stats span{display:block;font-size:13px;color:#aeb7bf}
+.stats b{font:600 16px/1.3 Inter,sans-serif}
+.al{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.al li{border-radius:12px;padding:10px 14px;font-size:15px}
+.al b{display:block}
+.al .st{background:var(--redbg);color:var(--acc)}.al .wn{background:var(--ambbg);color:var(--amb)}.al .nt{background:var(--okbg);color:var(--ink)}
+section.s{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+section.s h2{font-size:20px;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+section.s h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.pad{padding:14px 16px}
+.pad p{margin:.2em 0 .6em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font:700 20px Sora,sans-serif;white-space:nowrap}
+td .w{display:block;font-size:14px;color:var(--mute);margin-top:3px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--okbg);color:var(--ret);margin-left:6px;vertical-align:2px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.steps li:last-child{border:0}
+.steps li::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font:700 14px Sora,sans-serif}
+.steps b{display:block}
+.steps span{font-size:15px;color:var(--mute)}
+.foot{font-size:14px;color:var(--mute);margin-top:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+#msg{font-size:14px;color:var(--ret)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
+textarea{font:16px/1.55 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;resize:vertical}
+.live{font-size:15px;color:var(--mute);font-style:italic;margin-top:6px}.live:empty{display:none}
+#mic.on{background:#c0392b;border-color:#c0392b;color:#fff}
+[hidden]{display:none!important}
+.ans:empty{display:none}.ans{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.ans h3{font-size:17px;margin:14px 0 6px;color:var(--ret)}.ans p{margin:.4em 0}.ans ul{padding-left:1.3em;margin:.3em 0}
+.ans .err{color:var(--acc)}
+.guia{background:var(--panel);border-top:1px solid var(--line);padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.gin{max-width:1400px;margin:0 auto}
+.guia h2{font-size:clamp(28px,3.6vw,40px)}
+.guia .lead{color:var(--mute);max-width:70ch;margin:.5em 0 20px}
+.parts{display:grid;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}
+@media(min-width:820px){.parts{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}}
+.parts svg{width:100%;height:auto;max-width:480px;justify-self:center}
+.parts h3{font-size:20px;margin-bottom:8px}
+.pl{margin:0;padding-left:1.1em}.pl li{margin:.35em 0}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:16px}
+.gc.on{border-color:var(--ret);box-shadow:0 0 0 2px var(--ret)}
+.gc svg{width:100%;height:auto;background:var(--panel);display:block}
+.gc .gb{padding:14px 16px;display:grid;gap:8px}
+.gc h3{font-size:19px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.gc h3 span{font:600 13px Inter,sans-serif;color:var(--ret)}
+.gc p{margin:0;font-size:15px}
+.gc dl{margin:0;display:grid;gap:6px;font-size:15px}
+.gc dt{font-weight:600;font-size:13px;color:var(--mute)}
+.gc dd{margin:0}
+.glab{font-size:12px;fill:var(--mute);font-family:Inter,sans-serif}
+a.gl{color:inherit;text-decoration-color:var(--ret);text-underline-offset:3px}
+.sup3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sup3 div{border:1px solid #4a535c;border-radius:10px;padding:8px 10px;color:#9aa4ad;font-size:14px;line-height:1.3}
+.sup3 div.on{background:#fff;color:var(--band);border-color:#fff;font-weight:600}
+.sup3 div b{display:block;font:600 15px Inter,sans-serif}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:16px;margin-top:16px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:calc(16px + 6.5em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;font:400 13px Inter,sans-serif;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Planejamento de PPR</h1>
+    <p>Marque a arcada e o plano se adapta: classe de Kennedy, grampos, apoios, conector maior, retenção indireta e preparo de boca.</p>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a href="#grampos" style="color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px">Tipos de grampo</a><div class="seg" role="group" aria-label="Arcada"><button id="aSup" aria-pressed="false">Superior</button><button id="aInf" aria-pressed="true">Inferior</button></div></div>
+</header>
+
+<div class="wrap">
+<div class="left">
+  <div class="card">
+    <div class="bar">
+      <h2>Arcada <span id="archName">inferior</span>, vista oclusal</h2>
+      <div class="seg" role="group" aria-label="Modo do toque"><button id="mQ" aria-pressed="true">Marcar ausentes</button><button id="mD" aria-pressed="false">Detalhar dente</button></div>
+    </div>
+    <p class="hint" id="hint">Toque nos dentes para marcar presente ou ausente. Lado direito do paciente à esquerda da tela.</p>
+    <svg id="arch" viewBox="0 0 680 450" role="group" aria-label="Odontograma em forma de arcada"></svg>
+    <div class="presets"><span class="hint" style="margin:0;align-self:center">Exemplos:</span><button class="b" data-p="1">Classe I</button><button class="b" data-p="2">Classe II mod. 1</button><button class="b" data-p="3">Classe III mod. 1</button><button class="b" data-p="4">Classe IV</button><button class="b" data-p="0">Arcada completa</button></div>
+
+    <div class="det" id="det"></div>
+
+    <div class="cond">
+      <h3>Comorbidades e condições da boca</h3>
+      <div class="g3">
+        <label class="f">Condição periodontal<select id="perio"><option value="saudavel">Saudável</option><option value="gengivite">Gengivite</option><option value="controlada">Periodontite tratada / controlada</option><option value="ativa">Periodontite ativa</option></select></label>
+        <label class="f">Higiene oral<select id="hig"><option value="boa">Boa</option><option value="regular">Regular</option><option value="ruim">Ruim</option></select></label>
+        <label class="f">Toro palatino<select id="toroS"><option value="nao">Ausente</option><option value="peq">Pequeno, não interfere</option><option value="grande">Volumoso, interfere</option></select></label>
+        <label class="f">Toro mandibular<select id="toroI"><option value="nao">Ausente</option><option value="peq">Pequeno, não interfere</option><option value="grande">Volumoso, interfere</option></select></label>
+        <label class="f" id="altF">Altura lingual (margem gengival ao assoalho, mm)<input id="alt" type="number" min="2" max="20" step="0.5" inputmode="decimal"></label>
+      </div>
+      <div class="chips" style="margin-top:10px">
+        <label class="chk chip"><input type="checkbox" id="diab">Diabetes</label>
+        <label class="chk chip"><input type="checkbox" id="brux">Bruxismo</label>
+        <label class="chk chip"><input type="checkbox" id="xero">Xerostomia</label>
+        <label class="chk chip"><input type="checkbox" id="tab">Tabagismo</label>
+      </div>
+      <label class="chk"><input type="checkbox" id="vest">Fundo de vestíbulo raso ou retenção de tecido (contraindica barra I)</label>
+      <label class="chk" id="diastF"><input type="checkbox" id="diast">Diastemas entre os dentes anteriores</label>
+      <label class="chk"><input type="checkbox" id="red">Arco reduzido: não repor segundos molares ausentes</label>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="s" id="caso" style="margin-top:0">
+    <h2>Relato do caso <small id="orig">Montado a partir do formulário</small></h2>
+    <div class="pad">
+      <label for="txt" class="hint" style="display:block;margin:0 0 6px">Preenchido automaticamente conforme você marca a arcada e as condições. Edite, complete ou dite à vontade.</label>
+      <textarea id="txt" rows="8"></textarea>
+      <div id="live" class="live" aria-live="polite"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="b p" id="ask" hidden>Analisar com Claude</button>
+        <button class="b" id="mic" hidden aria-pressed="false">Ditar</button>
+        <button class="b" id="regen">Refazer do formulário</button>
+        <button class="b" id="stop" hidden>Parar</button>
+      </div>
+      <div id="ans" class="ans" aria-live="polite"></div>
+    </div>
+  </section>
+  <div id="out"></div>
+</main>
+</div>
+
+<section class="guia" id="grampos">
+  <div class="gin">
+    <h2>Tipos de grampo</h2>
+    <p class="lead">Como cada grampo é construído, quando indicar e quando evitar. Os desenhos estão em vista oclusal: mesial à esquerda, vestibular embaixo; em azul o braço retentivo, em cinza as partes rígidas e em rosa a base.</p>
+    <div class="parts">
+      <svg id="partsSvg" viewBox="0 0 440 215" role="img" aria-label="Partes de um grampo circunferencial"></svg>
+      <div>
+        <h3>Partes de um grampo</h3>
+        <ul class="pl">
+          <li><b>Apoio</b>: assenta no nicho e leva a carga ao longo eixo do dente; impede que a prótese afunde.</li>
+          <li><b>Conector menor</b>: liga o apoio e os braços ao conector maior, de forma rígida.</li>
+          <li><b>Braço retentivo</b>: flexível; só a ponta entra na área retentiva, abaixo do equador protético, no terço cervical.</li>
+          <li><b>Braço de oposição</b> (recíproco): rígido, acima do equador no lado oposto; neutraliza a força do braço retentivo durante a inserção.</li>
+          <li><b>Profundidade da retenção</b>: 0,25 mm para liga de Co-Cr fundida; 0,50 mm para arame forjado.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="gg" id="gg"></div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SUP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],INF=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+const WD={sup:[0,8.5,6.5,7.5,7,6.5,10,9,8.5],inf:[0,5.5,6,7,7,7,11,10,10]};
+const DP={sup:[0,7,6,8,9,9,11,11,10.5],inf:[0,6,6,7.5,7.5,8,10.5,10,9.5]};
+const NOME={1:'incisivo central',2:'incisivo lateral',3:'canino',4:'1º pré-molar',5:'2º pré-molar',6:'1º molar',7:'2º molar',8:'3º molar'};
+const typ=n=>{const d=n%10;return d<=2?'inc':d===3?'can':d<=5?'pm':'mol'};
+const KEY='ppr-plan-v1';
+let S={arch:'inf',sup:{},inf:{},perio:'saudavel',hig:'boa',toroS:'nao',toroI:'nao',alt:9,diast:false,vest:false,red:false,diab:false,brux:false,xero:false,tab:false,caso:{t:'',m:false},sel:null,mode:'q'};
+const DEMO={inf:{48:{s:'a'},47:{s:'a'},46:{s:'a'},45:{s:'a'},36:{s:'a'},37:{s:'p',inc:'M'},38:{s:'a'}}};
+const PRE={
+  1:{arch:'inf',t:{48:{s:'a'},47:{s:'a'},46:{s:'a'},45:{s:'a'},35:{s:'a'},36:{s:'a'},37:{s:'a'},38:{s:'a'}}},
+  2:{arch:'inf',t:DEMO.inf},
+  3:{arch:'sup',t:{18:{s:'a'},16:{s:'a'},15:{s:'a'},24:{s:'a'},28:{s:'a'},17:{s:'p',inc:'M'},25:{s:'p',inc:'M'}}},
+  4:{arch:'sup',t:{18:{s:'a'},28:{s:'a'},12:{s:'a'},11:{s:'a'},21:{s:'a'},22:{s:'a'}}},
+  0:{arch:null,t:{}}
+};
+const ord=()=>S.arch==='sup'?SUP:INF;
+const T=n=>Object.assign({s:n%10===8?'a':'p',inc:'',mob:0,ret:'',bone:false},S[S.arch][n]||{});
+const setT=(n,p)=>{S[S.arch][n]=Object.assign(T(n),p)};
+const mesN=i=>i<8?i+1:i-1;
+const disN=i=>i<8?(i>0?i-1:-1):(i<15?i+1:-1);
+const qd=(arch,sd)=>arch==='sup'?(sd==='R'?1:2):(sd==='R'?4:3);
+const sideOf=i=>i<8?'R':'L';
+const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.sup&&s.inf)S=Object.assign(S,s);else S.inf=JSON.parse(JSON.stringify(DEMO.inf))}catch(e){S.inf=JSON.parse(JSON.stringify(DEMO.inf))}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const TX={
+ rpi:'Extensão distal: o apoio mesial leva o fulcro para a frente; a placa proximal e a barra I se desengajam quando a base afunda, poupando o pilar de torque.',
+ rpa:'Vestíbulo raso ou retenção de tecido impedem a barra I. O braço de Akers parte da placa proximal, toca a linha equatorial e libera o dente na intrusão da base.',
+ deWire:'Área retentiva disto-vestibular, junto à extensão: o braço de arame forjado (0,5 mm) flexiona em todas as direções e transmite menos torque ao pilar.',
+ deRev:'Pilar distalizado: a retenção fica junto à extensão. O grampo reverso sai do apoio mesial e termina na retenção distal; alternativa: braço de arame forjado.',
+ deLing:'Retenção pela lingual: braço retentivo de arame pela lingual e braço de oposição rígido pela vestibular.',
+ deComp:'Suporte periodontal reduzido: braço de arame forjado diminui a carga; considerar ferulizar com o dente vizinho e reforçar a retenção indireta.',
+ akers:'Espaço intercalado com suporte dentário: apoio junto ao espaço e ponta retentiva no ângulo oposto, braço de oposição rígido do outro lado.',
+ iso:'Dente isolado recebe carga dos dois lados: apoios mesial e distal; braço retentivo no ângulo com melhor retenção.',
+ isoComp:'Dente isolado com suporte reduzido: só apoios, sem grampo; avaliar ferulização ou extração.',
+ rev:'Dente inclinado para o espaço: a área retentiva fica junto ao espaço, onde o Akers convencional não alcança. O grampo reverso parte do lado oposto e termina nessa retenção.',
+ ringI:'Molar inferior mesializado com retenção mésio-lingual: grampo em anel com apoios mesial e distal, braço de oposição rígido pela vestibular (reforço). Alternativa: circunferencial reverso.',
+ ringS:'Molar superior mesializado com retenção mésio-vestibular: grampo em anel com apoios mesial e distal e braço de reforço pela palatina. Alternativa: circunferencial reverso.',
+ can:'Canino pilar: apoio de cíngulo direciona a carga ao longo eixo. Barra I ou T pela vestibular expõe menos metal.',
+ inc:'Incisivos têm raiz curta e pouco suporte: evitar grampos; usar apoio de cíngulo em resina e contato da estrutura metálica.',
+ comp:'Pilar com mobilidade ou perda óssea: arame forjado reduz a carga; considerar ferulização.',
+ bon:'Sem pilar posterior do outro lado: o grampo de Bonwill (duplo) na ameia dá retenção e estabilidade cruzada.'
+};
+const CN={rpi:'RPI',rpa:'RPA',akers:'Circunferencial simples (Akers)',rev:'Circunferencial reverso (grampo reverso)',ring:'Grampo em anel',wire:'Combinado: braço retentivo de arame forjado',can:'Barra I ou T vestibular',none:'Sem grampo, só apoio',bon:'Grampo de Bonwill (duplo)'};
+const SL={rpi:'RPI',rpa:'RPA',akers:'Akers',rev:'Reverso',ring:'Anel',wire:'Arame',can:'Barra I',none:'Apoio',bon:'Bonwill'};
+
+// ---------------- lógica ----------------
+function cons(t){
+  const c=t.map(()=>true);
+  for(const [a,b] of [[0,1],[15,14]]){if(t[a].s!=='p'){c[a]=false;if(S.red&&t[b].s!=='p')c[b]=false}}
+  return c;
+}
+function runTxt(r){const q=new Set(r.n.map(n=>Math.floor(n/10)));const a=q.size===1?[...r.n].sort((x,y)=>x-y):r.n;return a.length===1?String(a[0]):`${a[0]} a ${a[a.length-1]}`}
+function restTxt(code,n){
+  if(code==='M')return 'Mesio-oclusal';if(code==='D')return 'Disto-oclusal';if(code==='MD')return 'Mesio e disto-oclusal';
+  if(code==='C')return typ(n)==='inc'?'Cíngulo em resina composta':'Cíngulo';if(code==='I')return 'Incisal mesial ou cíngulo em resina';return '';
+}
+
+function plan(){
+  const sup=S.arch==='sup',nums=ord(),t=nums.map(T),c=cons(t);
+  const pres=i=>i>=0&&i<16&&t[i].s==='p',miss=i=>i>=0&&i<16&&c[i]&&t[i].s!=='p';
+  const lo=c.indexOf(true),hi=c.lastIndexOf(true);
+  const R={sup,nums,t,c,lo,hi,runs:[],ab:[],ind:[],alerts:[],prep:[],bases:[],alt:[],fulc:null};
+  R.nPres=t.filter(x=>x.s==='p').length;
+  if(!R.nPres){R.cls='edent';return R}
+  let cur=null;const runOf={};
+  for(let i=lo;i<=hi;i++){if(miss(i)){if(!cur){cur={a:i,b:i};R.runs.push(cur)}cur.b=i;runOf[i]=cur}else cur=null}
+  for(const r of R.runs){r.deR=r.a===lo;r.deL=r.b===hi;r.de=r.deR||r.deL;r.n=[];for(let i=r.a;i<=r.b;i++)r.n.push(nums[i]);r.ant=r.n.every(n=>n%10<=3);r.mid=r.a<=7&&r.b>=8;r.can=r.n.some(n=>n%10===3)}
+  if(!R.runs.length){R.cls='full';return R}
+  const deR=R.runs.some(r=>r.deR),deL=R.runs.some(r=>r.deL);
+  let cls,mods;
+  if(deR&&deL){cls=1;mods=R.runs.length-2}
+  else if(deR||deL){cls=2;mods=R.runs.length-1}
+  else if(R.runs.length===1&&R.runs[0].mid){cls=4;mods=0}
+  else{cls=3;mods=R.runs.length-1}
+  R.cls=cls;R.mods=mods;R.deSide=cls===2?(deR?'R':'L'):null;
+  R.support=cls<=2?'Dentomucossuportada':cls===3?'Dentossuportada':(R.runs[0].can?'Dentomucossuportada':'Dentossuportada');
+  R.supWhy=cls<=2?'Há extensão distal sem pilar posterior: a carga se divide entre os dentes pilares (apoios) e a mucosa do rebordo (base).':R.support==='Dentossuportada'?'Todos os espaços têm dente nas duas extremidades: os apoios levam a carga mastigatória aos dentes.':'Espaço anterior extenso, incluindo canino: a base anterior também se apoia na mucosa.';
+  const isAb=i=>R.ab.some(a=>a.i===i);
+
+  function clasp(i,o){
+    const n=nums[i],ty=typ(n),tt=t[i],comp=tt.mob>=2||tt.bone,inc=tt.inc,ret=tt.ret;
+    const A={i,n,code:'akers',tip:null,ling:false,why:[],note:[],de:o.de};
+    const both=o.sM&&o.sD;
+    const toward=(inc==='M'&&o.sM)||(inc==='D'&&o.sD);
+    const adjRet=!both&&((o.sM&&/^M/.test(ret))||(o.sD&&/^D/.test(ret)));
+    const lingRet=/L$/.test(ret)||(inc==='L'&&!sup);
+    if(o.de){
+      A.role='Pilar de extensão distal';
+      A.rest=ty==='can'?(sup?'C':'I'):ty==='inc'?'C':'M';
+      if(ty==='inc'){A.code='none';A.why.push(TX.inc)}
+      else if(comp){A.code='wire';A.tip=/^D/.test(ret)?'D':'M';A.ling=lingRet;A.why.push(TX.deComp)}
+      else if(inc==='D'){A.code='rev';A.tip='D';A.why.push(TX.deRev)}
+      else if(/^D/.test(ret)){A.code='wire';A.tip='D';A.ling=lingRet;A.why.push(TX.deWire)}
+      else if(lingRet){A.code='wire';A.tip='M';A.ling=true;A.why.push(TX.deLing)}
+      else if(S.vest){A.code='rpa';A.tip='M';A.why.push(TX.rpa)}
+      else{A.code='rpi';A.why.push(TX.rpi)}
+      if(o.sM){A.role+=' e de espaço mesial';A.note.push('Dente isolado entre espaço e extensão: avaliar ferulização ao vizinho ou manter só como apoio se o suporte for fraco.')}
+      if(ty==='pm'&&A.code==='rpi')A.note.push('Plano-guia distal curto (2 a 3 mm) com alívio na placa proximal.');
+    }else{
+      A.role=both?'Dente isolado entre dois espaços':(o.ant?'Pilar de espaço anterior':'Pilar de espaço intercalado');
+      if(ty==='inc'){A.rest='C';A.code='none';A.why.push(TX.inc)}
+      else if(ty==='can'){
+        A.rest=sup?'C':'I';
+        if(comp){A.code='none';A.why.push(TX.comp)}
+        else if(toward||adjRet){A.code='rev';A.tip=o.sM?'M':'D';A.why.push(TX.rev)}
+        else{A.code='can';A.why.push(TX.can)}
+      }else{
+        A.rest=both?'MD':o.sM?'M':'D';
+        if(comp){A.code=both?'none':'wire';A.tip=o.sM?'D':'M';A.why.push(both?TX.isoComp:TX.comp)}
+        else if(toward||adjRet){
+          A.tip=o.sM?'M':'D';
+          if(ty==='mol'&&o.sM&&(inc==='M'||adjRet)){A.code='ring';A.rest='MD';A.ling=!sup;A.why.push(sup?TX.ringS:TX.ringI)}
+          else{A.code='rev';A.why.push(TX.rev)}
+          if(toward)A.note.push('Inclinação para o espaço dificulta o plano-guia: recontornar; se impedir a inserção, avaliar verticalização ortodôntica ou coroa.');
+        }
+        else if(both){A.code='akers';A.tip=/^M/.test(ret)?'M':'D';A.why.push(TX.iso)}
+        else{A.code='akers';A.tip=A.rest==='M'?'D':'M';A.why.push(TX.akers)}
+        if(lingRet&&(A.code==='akers'||A.code==='rev'))A.ling=true;
+      }
+    }
+    if(tt.mob>=2)A.note.push(`Mobilidade grau ${tt.mob}.`);
+    if(tt.bone)A.note.push('Perda óssea acentuada.');
+    return A;
+  }
+
+  for(let i=lo;i<=hi;i++){
+    if(!pres(i))continue;
+    const m=mesN(i),d=disN(i),sM=miss(m),sD=d>=0&&miss(d);
+    if(!sM&&!sD)continue;
+    R.ab.push(clasp(i,{sM,sD,de:sD&&runOf[d].de,ant:(sM&&runOf[m].ant)||(sD&&runOf[d].ant)}));
+  }
+
+  const abC=R.ab;
+  const allComp=abC.length>0&&abC.every(a=>t[a.i].mob>=2||t[a.i].bone);
+  if(R.nPres<=2||allComp){
+    R.support='Mucossuportada';
+    R.supWhy=R.nPres<=2?'Restam pouquíssimos dentes para receber apoios: a carga vai toda para a mucosa. Indicada PPR provisória em resina ou overdenture.':'Todos os pilares têm mobilidade ou perda óssea: sem apoios, a carga vai para a mucosa. PPR provisória em resina com grampos de arame até tratar ou ferulizar os pilares.';
+  }
+
+  // retentores auxiliares (Bonwill)
+  const bonSide=cls===2?(R.deSide==='R'?'L':'R'):(cls===3&&mods===0&&!R.runs[0].ant)?(R.runs[0].a<8?'L':'R'):null;
+  if(bonSide){
+    const q=qd(S.arch,bonSide);
+    for(const [a,b] of [[6,5],[7,6],[5,4]]){
+      const ia=nums.indexOf(q*10+a),ib=nums.indexOf(q*10+b);
+      if(pres(ia)&&pres(ib)&&!isAb(ia)&&!isAb(ib)){
+        for(const [i,r,o] of [[ib,'D',ia],[ia,'M',ib]])R.ab.push({i,n:nums[i],code:'bon',rest:r,tip:r==='M'?'D':'M',ling:false,role:'Retentor do lado oposto',why:[TX.bon],note:[`Nicho duplo na ameia ${nums[ib]}/${nums[ia]}; abrir levemente a ameia oclusal.`],pair:nums[o]});
+        break;
+      }
+    }
+  }
+
+  // retenção indireta
+  const addRI=(i,rest,why)=>{const ab=R.ab.find(a=>a.i===i);if(ab){ab.ri=true;ab.note.push('Também atua como retentor indireto.');R.ind.push({i,n:nums[i],rest:ab.rest,why,dup:true})}else R.ind.push({i,n:nums[i],rest,why})};
+  const pickAnt=sd=>{const q=qd(S.arch,sd);for(const d of [3,4]){const i=nums.indexOf(q*10+d);const ab=R.ab.find(a=>a.i===i);if(pres(i)&&!(ab&&ab.de))return {i,rest:d===3?(sup?'C':'I'):'M'}}return null};
+  if(cls===1){
+    for(const sd of ['R','L']){const p=pickAnt(sd);if(p)addRI(p.i,p.rest,'O mais à frente possível da linha de fulcro: impede que as bases se soltem do rebordo ao mastigar alimentos pegajosos.')}
+    const a=R.ab.filter(x=>x.de);const r=a.find(x=>x.i<8),l=a.find(x=>x.i>=8);if(r&&l)R.fulc=[r.i,l.i];
+  }else if(cls===2){
+    const op=R.deSide==='R'?'L':'R',p=pickAnt(op);
+    if(p)addRI(p.i,p.rest,'No lado oposto à extensão, longe da linha de fulcro diagonal.');
+    const de=R.ab.find(x=>x.de);
+    const others=R.ab.filter(x=>sideOf(x.i)===op).map(x=>x.i);
+    if(de&&others.length)R.fulc=[de.i,op==='L'?Math.max(...others):Math.min(...others)];
+  }else if(cls===4){
+    const r=R.runs[0];
+    for(const i of [lo,hi])if(pres(i))addRI(i,i<8?'D':'D','Classe IV: apoios nos molares mais posteriores, opostos à extensão anterior.');
+    if(pres(r.a-1)&&pres(r.b+1))R.fulc=[r.a-1,r.b+1];
+  }
+
+  // conector maior
+  const compT=t.filter(x=>x.s==='p'&&(x.mob>=2||x.bone)).length;
+  const antComp=nums.some((n,i)=>pres(i)&&n%10<=3&&(t[i].mob>=2||t[i].bone));
+  if(sup){
+    const tor=S.toroS;
+    if(tor==='grande')R.conn={code:'U',name:'Conector em U (ferradura) contornando o toro',why:'Toro palatino volumoso não pode ser coberto. O conector em U é o menos rígido: avaliar remoção cirúrgica, principalmente com extensões distais.'};
+    else if(tor==='peq')R.conn={code:'AP',name:'Barra palatina anteroposterior (em anel)',why:'Contorna o toro sem apoiar sobre ele e mantém rigidez com duas faixas.'};
+    else if(cls<=2){
+      if(R.nPres<=6||compT>=3)R.conn={code:'placa',name:'Placa palatina total',why:'Poucos dentes ou suporte periodontal reduzido: o palato passa a suportar e reter as bases de extensão distal.'};
+      else if(cls===1)R.conn={code:'AP',name:'Barra palatina anteroposterior (ou banda palatina larga)',why:'Extensões distais bilaterais pedem conector rígido com boa área de suporte palatino, sem cobrir todo o palato.'};
+      else R.conn={code:'larga',name:'Banda palatina larga',why:'Classe II: rigidez cruzada e suporte palatino para a base em extremidade livre.'};
+    }else if(cls===4)R.conn=R.runs[0].can?{code:'placa',name:'Placa palatina',why:'Espaço anterior extenso, incluindo canino: o palato ajuda a suportar a base anterior.'}:{code:'AP',name:'Barra palatina anteroposterior',why:'A faixa anterior suporta a base dos incisivos e a posterior leva a retenção indireta aos molares.'};
+    else if(R.runs.some(r=>r.ant))R.conn={code:'AP',name:'Barra palatina anteroposterior',why:'Espaços anterior e posterior: duas faixas unem os retentores com rigidez sem cobrir o palato inteiro.'};
+    else R.conn={code:'banda',name:'Banda palatina simples',why:'Classe III com suporte dentário: faixa única de 8 mm ou mais, fina e plana, bem tolerada.'};
+  }else{
+    const h=+S.alt||0,tor=S.toroI;
+    if(tor==='grande')R.conn={code:'placa',name:'Placa lingual (avaliar remoção do toro antes)',why:'Toro mandibular volumoso impede a barra lingual; a remoção cirúrgica antes da prótese é preferível.'};
+    else if(antComp)R.conn=S.diast?{code:'kennedy',name:'Barra lingual com barra contínua de Kennedy',why:'Anteriores com suporte reduzido pedem contenção; com diastemas, a barra contínua evita metal visível entre os dentes.'}:{code:'placa',name:'Placa lingual',why:'Anteriores com suporte reduzido: a placa age como contenção (ferulização) e retenção indireta.'};
+    else if(h<6)R.conn={code:'placa',name:'Placa lingual',why:`Altura lingual de ${h} mm: não cabe barra (mínimo de 8 mm, sendo 4 mm de barra e 4 mm de distância da margem gengival).`};
+    else if(h<8)R.conn=S.diast?{code:'sub',name:'Barra sublingual',why:`Altura lingual de ${h} mm com diastemas: a barra sublingual, mais baixa e espessa, evita a placa aparente entre os dentes.`}:{code:'placa',name:'Placa lingual',why:`Altura lingual de ${h} mm, abaixo dos 8 mm da barra. Alternativa: barra sublingual.`};
+    else if(cls===1&&S.perio==='controlada')R.conn=S.diast?{code:'kennedy',name:'Barra lingual com barra contínua de Kennedy',why:'Classe I com periodonto tratado: estende a retenção indireta aos anteriores sem metal nos diastemas.'}:{code:'placa',name:'Placa lingual',why:'Classe I com periodonto tratado: estende a retenção indireta e facilita acrescentar dentes no futuro.'};
+    else R.conn={code:'barra',name:'Barra lingual',why:`Altura lingual de ${h} mm e periodonto favorável: menor cobertura de tecido e melhor higiene.`};
+    if(tor==='peq'&&R.conn.code!=='placa')R.conn.why+=' Aliviar a barra sobre o toro.';
+  }
+
+  // bases
+  for(const r of R.runs){
+    if(r.de)R.bases.push(`Extensão distal (${runTxt(r)}): resina acrílica sobre retenção em grade, com máxima extensão ${sup?'até o sulco hamular, cobrindo o túber':'cobrindo a papila piriforme e até a linha oblíqua'}; moldagem funcional (modelo alterado) e dentes com mesa oclusal reduzida.`);
+    else if(r.ant)R.bases.push(`Espaço anterior (${runTxt(r)}): dentes de resina sobre retenção; inclinar o modelo no delineador para uma trajetória que favoreça a estética e evite retenção de tecido.`);
+    else R.bases.push(`Espaço intercalado (${runTxt(r)}): base de resina sobre retenção em grade${r.n.length===1?'; para um só dente, pode-se usar base metálica com dente de estoque':''}.`);
+  }
+
+  // alertas
+  const A=(k,b,x)=>R.alerts.push({k,b,x});
+  if(S.perio==='ativa')A('st','Periodontite ativa','Tratar e reavaliar o prognóstico dos pilares antes do planejamento definitivo e da moldagem.');
+  if(S.perio==='gengivite')A('wn','Gengivite','Adequar o meio bucal antes da moldagem de trabalho.');
+  if(S.perio==='controlada')A('nt','Periodontite tratada','Manutenção a cada 3 a 4 meses; distribuir carga em mais pilares e manter conectores longe da gengiva marginal.');
+  if(S.hig==='ruim')A('wn','Higiene ruim','Reduzir a cobertura de tecido, instruir higiene e reavaliar antes de instalar.');
+  const ext=nums.filter((n,i)=>t[i].s==='x');
+  if(ext.length)A('nt','Extrações planejadas',`${lst(ext)} já foram tratados como ausentes na classificação (regra de Applegate).`);
+  const m3=nums.filter((n,i)=>pres(i)&&t[i].mob>=3);
+  if(m3.length)A('wn','Mobilidade grau 3',`${lst(m3)}: prognóstico ruim; marque como extração para ver o plano sem ${m3.length>1?'eles':'ele'}.`);
+  if(R.support==='Mucossuportada')A('wn','Prótese mucossuportada',R.supWhy+' Bases com máxima extensão e reembasamentos frequentes.');
+  if(S.diab)A('nt','Diabetes','Confirmar controle glicêmico. Maior risco de doença periodontal, candidíase e úlceras sob a base: bases bem polidas e adaptadas, manutenção a cada 3 a 4 meses.');
+  if(S.brux)A('wn','Bruxismo','Estrutura rígida com apoios bem definidos e conector maior rígido (evitar o conector em U); mais pilares para dividir a carga e placa de proteção noturna.');
+  if(S.xero)A('nt','Xerostomia','Menor retenção das bases e mais lesões de mucosa: saliva artificial, bases polidas e controle de cárie nos pilares com flúor.');
+  if(S.tab)A('nt','Tabagismo','Piora o prognóstico periodontal dos pilares e de implantes; orientar a cessação.');
+  if(R.nPres<=4)A('wn','Poucos dentes remanescentes','Avaliar overdenture sobre raízes ou implantes, ou prótese total imediata.');
+  if((sup?S.toroS:S.toroI)==='grande')A('wn',sup?'Toro palatino volumoso':'Toro mandibular volumoso','Encaminhar para remoção cirúrgica se interferir no conector ou na estabilidade.');
+  if(cls<=2)R.alt.push('Implantes na região distal convertem a extensão em suporte fixo (Classe I ou II passa a se comportar como III), reduzindo o torque nos pilares.');
+  if(cls===3)R.alt.push('Espaços intercalados curtos também aceitam prótese fixa ou implantes; a PPR é indicada quando há vários espaços, suporte limitado ou custo.');
+  if(cls===4)R.alt.push('Espaço anterior: comparar com prótese fixa ou implantes pela estética; na PPR, dentes de estoque com boa caracterização e gengiva artificial.');
+
+  // preparo de boca
+  const abN=[...new Set(R.ab.map(a=>a.n))];
+  R.prep.push({t:'Diagnóstico e delineamento',d:`Radiografias periapicais dos pilares (${lst(abN)}), modelos de estudo montados em articulador semiajustável e análise no delineador: trajetória de inserção, planos-guia e áreas retentivas (0,25 mm para Co-Cr; 0,50 mm para arame forjado).`});
+  const pre=[];
+  if(S.perio==='ativa'||S.perio==='gengivite')pre.push('tratamento periodontal');
+  if(ext.length)pre.push(`extração de ${lst(ext)}`);
+  if((sup?S.toroS:S.toroI)==='grande')pre.push('remoção do toro');
+  const vert=R.ab.filter(a=>a.note.some(x=>x.startsWith('Inclinação'))).map(a=>a.n);
+  if(vert.length)pre.push(`avaliar verticalização ou coroa em ${lst(vert)}`);
+  const spl=R.ab.filter(a=>t[a.i].mob>=2||t[a.i].bone).map(a=>a.n);
+  if(spl.length)pre.push(`ferulização de ${lst(spl)} ao dente vizinho`);
+  R.prep.push({t:'Preparo prévio',d:(pre.length?lst(pre).replace(/^./,c=>c.toUpperCase())+'. ':'')+'Restaurações e endodontias antes dos preparos; coroas nos pilares sem contorno favorável, já planejadas com nicho e plano-guia.'});
+  const gp=[];for(const a of R.ab){if(a.code==='bon')continue;const i=a.i,m=mesN(i),d=disN(i);if(miss(m))gp.push(`${a.n} mesial`);if(d>=0&&miss(d))gp.push(`${a.n} distal`)}
+  R.prep.push({t:'Planos-guia',d:`${lst(gp)}: paralelos à trajetória de inserção, com 2 a 4 mm de altura (cerca de 1/3 da coroa). Nos pilares de extensão distal, curtos (2 a 3 mm) para a placa proximal.`});
+  const noRet=R.ab.filter(a=>!['none'].includes(a.code)&&!t[a.i].ret).map(a=>a.n);
+  R.prep.push({t:'Recontorno e áreas retentivas',d:'Baixar o equador protético nas faces dos braços de oposição para que fiquem no terço médio ou cervical. Onde o delineador não mostrar retenção, criar com resina composta.'+(noRet.length?` Confirmar no delineador a área retentiva de ${lst([...new Set(noRet)])}.`:'')});
+  const rs=[...R.ab.map(a=>`${a.n} ${restTxt(a.rest,a.n).toLowerCase()}${a.ri?' (também retentor indireto)':''}`),...R.ind.filter(x=>!x.dup).map(x=>`${x.n} ${restTxt(x.rest,x.n).toLowerCase()} (retentor indireto)`)];
+  R.prep.push({t:'Nichos para apoios, por último',d:`${lst(rs)}. Oclusal: triangular arredondado, 1/3 da largura V-L do molar ou 1/2 do pré-molar, 1,5 mm de profundidade na crista marginal, assoalho inclinado para o centro. Cíngulo: em V, 1,5 mm de profundidade${sup?'':'; no canino inferior, geralmente em resina ou como apoio incisal (2,5 mm de largura)'}.`});
+  R.prep.push({t:'Moldagem e modelo de trabalho',d:'Moldagem com alginato ou silicone de adição sobre os dentes preparados, modelo em gesso especial e desenho da estrutura no modelo delineado.'+(cls<=2||R.support==='Dentomucossuportada'?' Após a prova da estrutura, moldagem funcional das áreas de extensão (modelo alterado).':'')});
+  R.prep.push({t:'Provas, instalação e controle',d:'Prova da estrutura metálica, registro maxilomandibular e prova dos dentes; instalação com ajuste oclusal e orientação de higiene. Controles em 24 h, 7 e 30 dias'+(cls<=2?'; reembasamento periódico das bases de extensão distal.':'.')});
+  return R;
+}
+
+// ---------------- geometria ----------------
+const GC={};
+function geom(arch){
+  if(GC[arch])return GC[arch];
+  const A=arch==='sup'?215:200,B=arch==='sup'?385:370,cx=340,top=48,N=600,TM=1.42;
+  const cv=u=>[cx+A*Math.sin(TM*u),top+B*(1-Math.cos(TM*u))];
+  const us=[],Ls=[0];let px=cx,py=top;
+  for(let k=0;k<=N;k++){const u=k/N,[x,y]=cv(u);if(k)Ls.push(Ls[k-1]+Math.hypot(x-px,y-py));us.push(u);px=x;py=y}
+  const Wd=WD[arch],Dd=DP[arch],tot=Wd.slice(1).reduce((a,b)=>a+b,0),s=Ls[N]/tot,pos={};
+  let acc=0;
+  for(let d=1;d<=8;d++){
+    const cl=s*(acc+Wd[d]/2);acc+=Wd[d];
+    let k=Ls.findIndex(v=>v>=cl);if(k<1)k=1;
+    const f=(cl-Ls[k-1])/(Ls[k]-Ls[k-1]),u=us[k-1]+f*(us[k]-us[k-1]);
+    const dx=A*Math.cos(TM*u),dy=B*Math.sin(TM*u),nn=Math.hypot(dx,dy),[x0,y0]=cv(u);
+    pos[d]={x:x0,y:y0,mx:-dx/nn,my:-dy/nn,bx:dy/nn,by:-dx/nn,rx:Wd[d]*s/2*0.9,ry:Dd[d]*s/2*0.9};
+  }
+  const nums=arch==='sup'?SUP:INF;
+  return GC[arch]=nums.map(n=>{const p=pos[n%10],q=Math.floor(n/10);return (q===2||q===3)?{...p,cx}:{x:2*cx-p.x,y:p.y,mx:-p.mx,my:p.my,bx:-p.bx,by:p.by,rx:p.rx,ry:p.ry,cx}});
+}
+const f1=v=>Math.round(v*10)/10;
+function P(g,a,r=1,off=0){return [g.x+g.mx*(g.rx*r+off)*Math.cos(a)+g.bx*(g.ry*r+off)*Math.sin(a),g.y+g.my*(g.rx*r+off)*Math.cos(a)+g.by*(g.ry*r+off)*Math.sin(a)]}
+function arc(g,a1,a2,off=2,r=1){let d='';for(let k=0;k<=16;k++){const a=a1+(a2-a1)*k/16,[x,y]=P(g,a,r,off);d+=(k?'L':'M')+f1(x)+' '+f1(y)}return d}
+const Lp=(g,off)=>[g.x-g.bx*(g.ry+off),g.y-g.by*(g.ry+off)];
+const poly=pts=>pts.map((p,k)=>(k?'L':'M')+f1(p[0])+' '+f1(p[1])).join('');
+
+// ---------------- desenho ----------------
+function draw(R){
+  const G=geom(S.arch),sup=S.arch==='sup',nums=ord(),t=nums.map(T),c=cons(t);
+  let bg='',base='',conn='',teeth='',over='',labs='';
+  const idx=d=>[nums.indexOf(qd(S.arch,'R')*10+d),nums.indexOf(qd(S.arch,'L')*10+d)];
+
+  // bases
+  for(const r of R.runs||[]){
+    const pts=[];for(let i=r.a;i<=r.b;i++)pts.push([G[i].x,G[i].y]);
+    const ry=Math.max(...pts.map((_,k)=>G[r.a+k].ry))*1.25;
+    if(r.de){const g=r.deR?G[r.a]:G[r.b];pts[r.deR?'unshift':'push']([g.x-g.mx*g.rx*1.1,g.y-g.my*g.rx*1.1])}
+    if(pts.length===1)base+=`<ellipse cx="${f1(pts[0][0])}" cy="${f1(pts[0][1])}" rx="${f1(G[r.a].rx*1.15)}" ry="${f1(ry)}" fill="var(--gum2)" stroke="var(--gum)" stroke-width="2"/>`;
+    else base+=`<path d="${poly(pts)}" fill="none" stroke="var(--gum)" stroke-width="${f1(ry*2+4)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${poly(pts)}" fill="none" stroke="var(--gum2)" stroke-width="${f1(ry*2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+
+  // conector maior
+  if(R.conn){
+    const code=R.conn.code,mf='var(--metalF)',ms='var(--metal)';
+    const lo=R.lo,hi=R.hi;
+    if(sup){
+      const strap=(d1,d2,o=4)=>{const [r1,l1]=idx(d1),[r2,l2]=idx(d2);return `<path d="${poly([Lp(G[r1],o),Lp(G[l1],o),Lp(G[l2],o),Lp(G[r2],o)])}Z" fill="${mf}" stroke="${ms}" stroke-width="2"/>`};
+      if(code==='placa'){const pts=[];for(let i=lo;i<=hi;i++)pts.push(Lp(G[i],3));conn+=`<path d="${poly(pts)}Z" fill="${mf}" stroke="${ms}" stroke-width="2"/>`}
+      else if(code==='banda')conn+=strap(5,6);
+      else if(code==='larga')conn+=strap(4,7);
+      else if(code==='AP'){conn+=strap(4,4,6)+strap(7,7,6);for(const sd of ['R','L']){const q=qd(S.arch,sd),pts=[];for(let d=4;d<=7;d++)pts.push(Lp(G[nums.indexOf(q*10+d)],8));conn+=`<path d="${poly(pts)}" fill="none" stroke="${ms}" stroke-opacity=".55" stroke-width="16" stroke-linecap="round"/>`}}
+      else if(code==='U'){const pts=[];for(let i=lo;i<=hi;i++)pts.push(Lp(G[i],12));conn+=`<path d="${poly(pts)}" fill="none" stroke="${ms}" stroke-opacity=".55" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`}
+    }else{
+      let r=Math.min(...[...(R.ab||[]).map(a=>a.i),...R.runs.map(x=>x.a),idx(4)[0]]),l=Math.max(...[...(R.ab||[]).map(a=>a.i),...R.runs.map(x=>x.b),idx(4)[1]]);
+      r=Math.max(r,lo);l=Math.min(l,hi);
+      const path=o=>{const pts=[];for(let i=r;i<=l;i++)pts.push(Lp(G[i],o));return pts};
+      if(code==='placa'){const a=path(-G[r].ry*0.15),b=path(16).reverse();conn+=`<path d="${poly([...a,...b])}Z" fill="${mf}" stroke="${ms}" stroke-width="2" stroke-linejoin="round"/>`}
+      else{
+        const o=code==='sub'?20:11;
+        conn+=`<path d="${poly(path(o))}" fill="none" stroke="${ms}" stroke-opacity=".7" stroke-width="${code==='sub'?13:10}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if(code==='kennedy'){const [a,b]=idx(3);const pts=[];for(let i=a;i<=b;i++)pts.push(Lp(G[i],-G[i].ry*0.45));conn+=`<path d="${poly(pts)}" fill="none" stroke="${ms}" stroke-width="5" stroke-linecap="round"/>`}
+      }
+    }
+    if((sup?S.toroS:S.toroI)!=='nao'){
+      if(sup){const [r5,l5]=idx(5),[r6,l6]=idx(6);const y=(G[r5].y+G[r6].y)/2,cx=G[0].cx;const big=S.toroS==='grande';
+        bg+=`<ellipse cx="${cx}" cy="${f1(y)}" rx="${big?70:42}" ry="${big?95:44}" fill="url(#hatch)" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${cx}" y="${f1(y+4)}" text-anchor="middle" class="lab">toro</text>`;}
+      else{for(const i of idx(4)){const [x,y]=Lp(G[i],10);bg+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${S.toroI==='grande'?22:13}" ry="${S.toroI==='grande'?30:18}" fill="url(#hatch)" stroke="var(--mute)" stroke-dasharray="4 3"/>`}}
+    }
+  }
+
+  // dentes
+  nums.forEach((n,i)=>{
+    const g=G[i],tt=t[i],ang=f1(Math.atan2(g.my,g.mx)*180/Math.PI),selected=S.sel===n;
+    const absent=tt.s!=='p',inBase=absent&&c[i];
+    let body;
+    if(!absent)body=`<ellipse class="to" cx="${f1(g.x)}" cy="${f1(g.y)}" rx="${f1(g.rx)}" ry="${f1(g.ry)}" transform="rotate(${ang} ${f1(g.x)} ${f1(g.y)})" fill="var(--tooth)" stroke="${selected?'var(--ret)':(tt.bone||tt.mob>=2)?'#d08a1c':'var(--toothS)'}" stroke-width="${selected?3.5:(tt.bone||tt.mob>=2)?3:1.5}"/>`;
+    else body=`<ellipse class="to" cx="${f1(g.x)}" cy="${f1(g.y)}" rx="${f1(g.rx*.92)}" ry="${f1(g.ry*.92)}" transform="rotate(${ang} ${f1(g.x)} ${f1(g.y)})" fill="${inBase?'rgba(251,245,230,.55)':'transparent'}" stroke="${selected?'var(--ret)':'var(--toothS)'}" stroke-width="${selected?3:1.3}" stroke-dasharray="${inBase?'5 3':'2 4'}"/>`;
+    if(tt.s==='x'){const a=P(g,0.8,.45),b=P(g,0.8+Math.PI,.45),cc=P(g,2.35,.45),d=P(g,2.35+Math.PI,.45);body+=`<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}M${f1(cc[0])} ${f1(cc[1])}L${f1(d[0])} ${f1(d[1])}" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>`}
+    if(!absent&&tt.inc){
+      const dir={M:0,D:Math.PI,V:Math.PI/2,L:-Math.PI/2}[tt.inc];const a=P(g,dir+Math.PI,.35),b=P(g,dir,.55);
+      const hx=b[0]-a[0],hy=b[1]-a[1],hl=Math.hypot(hx,hy),ux=hx/hl,uy=hy/hl;
+      body+=`<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}M${f1(b[0]-ux*7-uy*5)} ${f1(b[1]-uy*7+ux*5)}L${f1(b[0])} ${f1(b[1])}L${f1(b[0]-ux*7+uy*5)} ${f1(b[1]-uy*7-ux*5)}" stroke="var(--acc)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    const lab=`${n}, ${NOME[n%10]}, ${tt.s==='p'?'presente':tt.s==='x'?'extração indicada':'ausente'}${tt.inc?', inclinado':''}`;
+    const [nx,ny]=P(g,Math.PI/2,1,-g.ry*0.15);
+    teeth+=`<g class="tg" data-n="${n}" tabindex="0" role="button" aria-label="${lab}">${body}<text class="num${absent?' numA':''}" x="${f1(g.x)}" y="${f1(g.y+4)}" text-anchor="middle">${n}</text>${tt.mob>=1&&!absent?`<text x="${f1(nx)}" y="${f1(ny+4)}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#b06c00">M${tt.mob}</text>`:''}</g>`;
+  });
+
+  // estrutura: apoios, grampos
+  const restPt=(i,code)=>{const g=G[i];if(code==='C'||code==='I')return P(g,code==='I'?-0.75:-Math.PI/2,.8);return P(g,code==='D'?Math.PI:0,.62)};
+  const minor=(i,code)=>{const g=G[i],p=restPt(i,code),q=Lp(g,8);return `<path d="M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/>`};
+  const rest=(i,code,ri)=>{let s='';for(const cd of (code==='MD'?['M','D']:[code])){const [x,y]=restPt(i,cd);s+=minor(i,cd)+`<circle cx="${f1(x)}" cy="${f1(y)}" r="5.5" fill="var(--metal)" stroke="#fff" stroke-width="1.2"/>`+(ri?`<circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="none" stroke="var(--acc)" stroke-width="2"/>`:'')}return s};
+  const RET='var(--ret)',MET='var(--metal)';
+  const akers=(g,tip,ling,w)=>{const from=tip==='M'?Math.PI-0.25:0.25,to=tip==='M'?0.6:Math.PI-0.6,recEnd=tip==='M'?-0.9:-(Math.PI-0.9);
+    const sgn=ling?-1:1;const tp=P(g,to*sgn,1,2);
+    return `<path d="${arc(g,from*sgn,to*sgn)}" fill="none" stroke="${RET}" stroke-width="${w||3.6}" stroke-linecap="round"/><path d="${arc(g,-from*sgn,recEnd*sgn)}" fill="none" stroke="${MET}" stroke-width="4" stroke-linecap="round"/><circle cx="${f1(tp[0])}" cy="${f1(tp[1])}" r="3.2" fill="${RET}"/>`};
+  for(const a of R.ab||[]){
+    const g=G[a.i];let s=rest(a.i,a.rest,a.ri);
+    if(a.code==='akers'||a.code==='bon'){s+=akers(g,a.tip||(a.rest==='M'?'D':'M'),a.ling)}
+    else if(a.code==='rev'){s+=akers(g,a.tip,a.ling)}
+    else if(a.code==='wire'){s+=akers(g,a.tip||'M',a.ling,2.2)}
+    else if(a.code==='ring'){
+      s+=`<ellipse cx="${f1(g.x)}" cy="${f1(g.y)}" rx="${f1(g.rx+2)}" ry="${f1(g.ry+2)}" transform="rotate(${f1(Math.atan2(g.my,g.mx)*180/Math.PI)} ${f1(g.x)} ${f1(g.y)})" fill="none" stroke="${MET}" stroke-width="3.6"/>`;
+      const sg=a.ling?-1:1;s+=`<path d="${arc(g,1.1*sg,0.35*sg)}" fill="none" stroke="${RET}" stroke-width="4.5" stroke-linecap="round"/>`;
+    }
+    else if(a.code==='rpi'||a.code==='rpa'||a.code==='can'){
+      if(a.code!=='can')s+=`<path d="${arc(g,Math.PI-0.45,Math.PI+0.45,1)}" fill="none" stroke="${MET}" stroke-width="6" stroke-linecap="round"/>`;
+      if(a.code==='rpa')s+=`<path d="${arc(g,Math.PI-0.35,0.85)}" fill="none" stroke="${RET}" stroke-width="3.6" stroke-linecap="round"/>`;
+      else{const p1=P(g,Math.PI/2+0.25,1,26),p2=P(g,Math.PI/2,1,2),f1a=P(g,Math.PI/2-0.25,1,2),f2=P(g,Math.PI/2+0.25,1,2);s+=`<path d="M${f1(p1[0])} ${f1(p1[1])}L${f1(p2[0])} ${f1(p2[1])}M${f1(f1a[0])} ${f1(f1a[1])}L${f1(f2[0])} ${f1(f2[1])}" stroke="${RET}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`}
+    }
+    over+=s;
+    const [lx,ly]=P(g,Math.PI/2,1,16+(a.code==='rpi'||a.code==='can'?14:0));
+    const anchor=Math.abs(lx-g.cx)<60?'middle':(lx<g.cx?'end':'start');
+    labs+=`<text class="lab" x="${f1(lx)}" y="${f1(ly+4)}" text-anchor="${anchor}" fill="var(--ret)" style="fill:var(--ret)">${SL[a.code]}</text>`;
+  }
+  for(const r of R.ind||[])if(!r.dup){over+=rest(r.i,r.rest,true);const g=G[r.i],[lx,ly]=P(g,Math.PI/2,1,14);labs+=`<text class="lab" x="${f1(lx)}" y="${f1(ly+4)}" text-anchor="${Math.abs(lx-g.cx)<60?'middle':lx<g.cx?'end':'start'}" style="fill:var(--acc)">RI</text>`}
+  if(R.fulc){
+    const fa=R.ab.find(a=>a.i===R.fulc[0]),fb=R.ab.find(a=>a.i===R.fulc[1])||R.ind.find(a=>a.i===R.fulc[1]);
+    const pa=restPt(R.fulc[0],fa?.rest==='MD'?'M':fa?.rest||'M'),pb=restPt(R.fulc[1],fb?.rest==='MD'?'D':fb?.rest||'M');
+    over+=`<path d="M${f1(pa[0])} ${f1(pa[1])}L${f1(pb[0])} ${f1(pb[1])}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 5"/>`;
+    labs+=`<text class="lab" x="${f1((pa[0]+pb[0])/2)}" y="${f1((pa[1]+pb[1])/2-8)}" text-anchor="middle" style="fill:var(--acc)">linha de fulcro</text>`;
+  }
+  if(R.conn){const cx=G[0].cx,[r6]=idx(6),y=sup?G[r6].y+(R.conn.code==='banda'||R.conn.code==='larga'?0:40):Math.max(...G.map(g=>g.y))-40;
+    labs+=`<text class="lab" x="${cx}" y="${f1(sup?y+4:G[nums.indexOf(qd(S.arch,'R')*10+1)].y+G[0].ry+95)}" text-anchor="middle" style="fill:var(--metal)">${R.conn.name.split(' (')[0]}</text>`}
+  const svg=$('arch');
+  svg.innerHTML=`<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--mute)" stroke-width="1.5" stroke-opacity=".5"/></pattern></defs>${bg}${base}${conn}${teeth}${over}${labs}`;
+}
+
+// ---------------- painel do dente ----------------
+function detail(){
+  const el=$('det');const n=S.sel;
+  if(!n||!ord().includes(n)){el.innerHTML='<h3>Detalhes do dente</h3><p class="hint" style="margin:0">Use "Detalhar dente" e toque em um dente para indicar extração, inclinação, mobilidade, perda óssea e área retentiva.</p>';return}
+  const t=T(n);
+  const opt=(v,l,cur)=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`;
+  el.innerHTML=`<h3>${n} · ${NOME[n%10]}</h3>
+  <div class="seg" role="group" aria-label="Estado" style="margin-bottom:12px">${[['p','Presente'],['a','Ausente'],['x','Extração indicada']].map(([v,l])=>`<button data-s="${v}" aria-pressed="${t.s===v}">${l}</button>`).join('')}</div>
+  <div class="g2">
+    <label class="f">Inclinação<select id="dInc">${opt('','Sem inclinação',t.inc)}${opt('M','Mesial (mesializado)',t.inc)}${opt('D','Distal (distalizado)',t.inc)}${opt('V','Vestibular',t.inc)}${opt('L',S.arch==='sup'?'Palatina':'Lingual',t.inc)}</select></label>
+    <label class="f">Mobilidade<select id="dMob">${[0,1,2,3].map(v=>`<option value="${v}"${t.mob==v?' selected':''}>${v?'Grau '+v:'Ausente'}</option>`).join('')}</select></label>
+    <label class="f">Área retentiva (delineador)<select id="dRet">${opt('','Não avaliada',t.ret)}${opt('MV','Mésio-vestibular',t.ret)}${opt('V','Médio-vestibular',t.ret)}${opt('DV','Disto-vestibular',t.ret)}${opt('ML','Mésio-lingual',t.ret)}${opt('DL','Disto-lingual',t.ret)}</select></label>
+    <label class="chk" style="align-self:end"><input type="checkbox" id="dBone"${t.bone?' checked':''}>Perda óssea acentuada</label>
+  </div>`;
+  el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{setT(n,{s:b.dataset.s});update()}));
+  $('dInc').addEventListener('change',e=>{setT(n,{inc:e.target.value});update()});
+  $('dMob').addEventListener('change',e=>{setT(n,{mob:+e.target.value});update()});
+  $('dRet').addEventListener('change',e=>{setT(n,{ret:e.target.value});update()});
+  $('dBone').addEventListener('change',e=>{setT(n,{bone:e.target.checked});update()});
+}
+
+// ---------------- plano (texto) ----------------
+const KL=['','I','II','III','IV'];
+function planText(R){
+  if(!R||R.cls==='edent'||R.cls==='full')return 'Sem planejamento de PPR para esta arcada.';
+  const sup=S.arch==='sup',desc=R.runs.map(r=>`${r.de?'extensão distal':r.ant?'espaço anterior':'espaço intercalado'} (${runTxt(r)})`);
+  const L=[`PLANEJAMENTO DE PPR — arcada ${sup?'superior':'inferior'}`,`Classe ${KL[R.cls]} de Kennedy${R.mods?`, modificação ${R.mods}`:''} · PPR ${R.support.toLowerCase()}: ${R.supWhy}`,`Espaços: ${desc.join('; ')}`,'',
+    'RETENTORES E APOIOS',...R.ab.map(a=>`- ${a.n} (${a.role}): apoio ${restTxt(a.rest,a.n).toLowerCase()}; ${CN[a.code]}${a.tip&&a.code!=='rpi'?` (ponta ${a.tip==='M'?'mesial':'distal'}${a.ling?(sup?' palatina':' lingual'):''})`:''}`),'',
+    'RETENÇÃO INDIRETA',...(R.ind.length?R.ind.map(x=>`- ${x.n}: ${restTxt(x.rest,x.n).toLowerCase()}`):['- não necessária']),'',
+    `CONECTOR MAIOR: ${R.conn.name}. ${R.conn.why}`,'','BASES',...R.bases.map(b=>'- '+b),'','PREPARO DE BOCA',...R.prep.map((p,k)=>`${k+1}. ${p.t}: ${p.d}`)];
+  if(R.alerts.length)L.push('','ALERTAS',...R.alerts.map(a=>`- ${a.b}: ${a.x}`));
+  return L.join('\n');
+}
+function render(R){
+  const out=$('out');const sup=S.arch==='sup';
+  if(R.cls==='edent'){out.innerHTML='<div class="empty"><b>Arcada totalmente desdentada.</b><br>Indicação de prótese total (ou overdenture sobre implantes), não de PPR.</div>';return}
+  if(R.cls==='full'){out.innerHTML='<div class="empty"><b>Nenhum espaço a repor nesta arcada.</b><br>Toque nos dentes ausentes no odontograma ou use um dos exemplos.</div>';return}
+  const sideTxt=R.deSide?(R.deSide==='R'?'à direita':'à esquerda'):'';
+  const desc=R.runs.map(r=>`${r.de?'extensão distal':r.ant?'espaço anterior':'espaço intercalado'} (${runTxt(r)})`);
+  const al=R.alerts.map(a=>`<li class="${a.k}"><b>${a.b}</b>${a.x}</li>`).join('');
+  const rows=R.ab.map(a=>{
+    const nm=CN[a.code]+(a.code==='rev'||a.code==='wire'||a.code==='akers'||a.code==='bon'?` · ponta ${a.tip==='M'?'mesial':'distal'} ${a.ling?(sup?'palatina':'lingual'):'vestibular'}`:'')+(a.code==='ring'?` · retenção mésio-${a.ling?'lingual':'vestibular'}`:'');
+    return `<tr><td class="n">${a.n}</td><td>${a.role}${a.ri?'<span class="tag">RI</span>':''}</td><td>${restTxt(a.rest,a.n)}</td><td><b><a class="gl" href="#g-${a.code}">${nm}</a></b><span class="w">${a.why.join(' ')}${a.note.length?' '+a.note.join(' '):''}</span></td></tr>`}).join('');
+  const ind=R.ind.length?R.ind.map(x=>`<p><b>${x.n}</b>: ${restTxt(x.rest,x.n).toLowerCase()}${x.dup?' (já é pilar)':''}. ${x.why}</p>`).join(''):`<p>${R.cls===3?'Classe III com suporte dentário nas duas extremidades dos espaços: retenção indireta não é necessária.':'Sem dente adequado para retenção indireta: estender o conector maior (placa) e reforçar os retentores diretos.'}</p>`;
+  const fulc=R.fulc?`<p>Linha de fulcro entre ${R.nums[R.fulc[0]]} e ${R.nums[R.fulc[1]]}.</p>`:'';
+  out.innerHTML=`
+  <div class="sum">
+    <div class="k">Classe ${KL[R.cls]}<small>${R.mods?`modificação ${R.mods}`:'sem modificação'}</small></div>
+    <p>${R.cls===2?`Extensão distal ${sideTxt}. `:''}${desc.join('; ').replace(/^./,c=>c.toUpperCase())}.</p>
+    <div class="sup3">${['Dentossuportada','Dentomucossuportada','Mucossuportada'].map(x=>`<div class="${x===R.support?'on':''}"><b>${x}</b>${x===R.support?'Esta prótese':''}</div>`).join('')}</div>
+    <p>${R.supWhy}</p>
+    <div class="stats">
+      <div><span>Prótese</span><b>PPR ${R.support.toLowerCase()}</b></div>
+      <div><span>Conector maior</span><b>${R.conn.name}</b></div>
+      <div><span>Pilares</span><b>${[...new Set(R.ab.map(a=>a.n))].join(', ')}</b></div>
+    </div>
+  </div>
+  ${al?`<ul class="al">${al}</ul>`:''}
+  <section class="s"><h2>Retentores e apoios <small>${R.ab.length} dentes</small></h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Dente</th><th>Função</th><th>Apoio</th><th>Grampo</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+  <section class="s"><h2>Retenção indireta</h2><div class="pad">${ind}${fulc}</div></section>
+  <section class="s"><h2>Conector maior <small>${sup?'Maxila':'Mandíbula'}</small></h2><div class="pad"><p><b>${R.conn.name}.</b> ${R.conn.why}</p></div></section>
+  <section class="s"><h2>Bases e dentes artificiais</h2><div class="pad">${R.bases.map(b=>`<p>${b}</p>`).join('')}</div></section>
+  <section class="s"><h2>Preparo de boca <small>em ordem</small></h2><ol class="steps">${R.prep.map(p=>`<li><div><b>${p.t}</b><span>${p.d}</span></div></li>`).join('')}</ol></section>
+  ${R.alt.length?`<section class="s"><h2>Alternativas a considerar</h2><div class="pad">${R.alt.map(a=>`<p>${a}</p>`).join('')}</div></section>`:''}
+  <div class="row"><button class="b p" id="copy">Copiar planejamento</button><span id="msg" aria-live="polite"></span></div>
+  <p class="foot">Classificação de Kennedy com as regras de Applegate. Critérios baseados em McCracken (Removable Partial Prosthodontics), Todescan, Silva e Silva (Atlas de Prótese Parcial Removível) e Kliemann e Oliveira (Manual de PPR). Apoio ao planejamento: confirme no delineador e no exame clínico.</p>`;
+  $('copy').addEventListener('click',async()=>{
+    const L=['RELATO DO CASO',$('txt').value.trim(),'',planText(R)];
+    try{await navigator.clipboard.writeText(L.join('\n'));$('msg').textContent='Planejamento copiado.'}catch(e){$('msg').textContent='Não foi possível copiar neste navegador.'}
+  });
+}
+
+// ---------------- controle ----------------
+function syncForm(){
+  const sup=S.arch==='sup';
+  $('aSup').setAttribute('aria-pressed',sup);$('aInf').setAttribute('aria-pressed',!sup);
+  $('archName').textContent=sup?'superior':'inferior';
+  $('toroS').value=S.toroS;$('toroI').value=S.toroI;
+  $('altF').hidden=sup;$('diastF').hidden=sup;
+  $('perio').value=S.perio;$('hig').value=S.hig;$('alt').value=S.alt;
+  for(const k of ['vest','diast','red','diab','brux','xero','tab'])$(k).checked=!!S[k];
+  $('mQ').setAttribute('aria-pressed',S.mode==='q');$('mD').setAttribute('aria-pressed',S.mode==='d');
+  $('hint').textContent=S.mode==='q'?'Toque nos dentes para marcar presente ou ausente. Lado direito do paciente à esquerda da tela.':'Toque em um dente para editar extração, inclinação, mobilidade e área retentiva abaixo.';
+}
+let LAST=null;
+function update(){syncForm();const R=plan();LAST=R;draw(R);detail();render(R);syncRelato();markGuide(R);save()}
+
+// ---------------- guia de grampos ----------------
+const GUIA=[
+ {c:'akers',n:'Circunferencial simples (Akers)',como:'Sai do apoio oclusal junto ao espaço. O braço retentivo contorna a face vestibular e termina no terço cervical do ângulo oposto; o braço de oposição, rígido, corre pela lingual acima do equador.',ind:'Pilares de espaços intercalados (prótese dentossuportada) com área retentiva no ângulo distante do espaço. É o grampo mais usado: retentivo, estável e fácil de fazer.',evit:'Pilar de extensão distal, porque transmite torque quando a base afunda; dente com retenção junto ao espaço.',sp:'M'},
+ {c:'rev',n:'Circunferencial reverso',sub:'grampo reverso, de ação reversa',como:'Parte do lado oposto ao espaço, percorre a face do dente e termina na área retentiva que fica junto ao espaço, o inverso do Akers.',ind:'Dente inclinado para o espaço (mesializado ou distalizado), com retenção adjacente ao espaço. Também em pilar de extensão distal com retenção disto-vestibular quando a barra I não pode ser usada.',evit:'Quando não há espaço oclusal para o braço cruzar a ameia; mostra mais metal.',sp:'M',inc:true},
+ {c:'ring',n:'Grampo em anel',como:'Envolve quase todo o dente: sai de um apoio, contorna o dente e termina na retenção mésio-lingual (molar inferior) ou mésio-vestibular (molar superior). Leva apoio mesial e distal e um braço de reforço no lado sem retenção.',ind:'Molar mesializado, isolado ou último da arcada, com retenção mésio-lingual ou mésio-vestibular que nenhum outro grampo alcança.',evit:'Higiene ruim (cobre muito o dente). Sem o braço de reforço, o anel deforma.',sp:'M',inc:true,ling:true},
+ {c:'bon',n:'Grampo de Bonwill',sub:'duplo, de ameia',como:'Dois grampos circunferenciais unidos sobre a ameia de dois dentes posteriores vizinhos, com apoios duplos nas cristas marginais.',ind:'Lado da arcada sem espaço protético (Classe II sem modificação, Classe III unilateral), para retenção e estabilidade cruzadas.',evit:'Ameia sem espaço: exige nicho duplo e abertura oclusal da ameia para não acunhar os dentes.',two:true},
+ {c:'rpi',n:'RPI',sub:'apoio mesial, placa proximal, barra I',como:'Apoio mesio-oclusal, placa proximal na face distal (junto à extensão) e barra I vestibular que vem da base e toca a área retentiva por cervical.',ind:'Pilar de extensão distal (Classe I e II), com retenção mésio ou médio-vestibular e vestíbulo de 5 mm ou mais. Quando a base afunda, a placa e a barra I se afastam do dente e o pilar não sofre torque.',evit:'Vestíbulo raso, freio alto ou retenção de tecido mole sob o trajeto da barra.',sp:'D'},
+ {c:'rpa',n:'RPA',sub:'apoio mesial, placa proximal, braço de Akers',como:'Igual ao RPI no apoio mesial e na placa proximal, mas a retenção é um braço circunferencial que sai da placa e só toca a linha equatorial, com a ponta na retenção mésio-vestibular.',ind:'Pilar de extensão distal quando a barra I é contraindicada (vestíbulo raso ou retenção de tecido).',evit:'Retenção disto-vestibular: o braço transmitiria torque.',sp:'D'},
+ {c:'can',n:'Barra I ou T',sub:'grampos de barra (Roach)',como:'O braço retentivo sai da estrutura, desce pela gengiva e sobe até a área retentiva por cervical, tocando o dente só na ponta.',ind:'Estética em caninos e pré-molares; retenção próxima à gengiva. A ação de empurrar na inserção é muito retentiva.',evit:'Vestíbulo raso, freio alto, retenção de tecido mole ou área retentiva longe da gengiva.',sp:'D',can:true},
+ {c:'wire',n:'Combinado com arame forjado',como:'Braço retentivo de arame forjado redondo (retenção de 0,50 mm) soldado ou incluído na estrutura, com braço de oposição e apoio fundidos.',ind:'Pilar de extensão distal com retenção disto-vestibular, pilar com suporte periodontal reduzido e áreas estéticas. O arame flexiona em todas as direções e transmite menos força.',evit:'Precisa de ajustes periódicos; o arame se deforma e fadiga com o tempo.',sp:'D'},
+ {c:'none',n:'Só apoio, sem grampo',como:'O dente recebe apenas apoio (de cíngulo, em resina se necessário) e contato da estrutura, sem braço retentivo.',ind:'Incisivos, que têm raiz curta, e pilares com suporte muito reduzido. A retenção fica com outros pilares.',evit:'Quando é o único dente disponível para reter a prótese daquele lado.',sp:'D',cing:true}
+];
+function demoSVG(x){
+  const g={x:110,y:74,mx:-1,my:0,bx:0,by:1,rx:x.can||x.cing?27:36,ry:x.can||x.cing?27:32,cx:9999};
+  const RET='var(--ret)',MET='var(--metal)';
+  const tooth=gg=>`<ellipse cx="${gg.x}" cy="${gg.y}" rx="${gg.rx}" ry="${gg.ry}" fill="var(--tooth)" stroke="var(--toothS)" stroke-width="1.5"/>`;
+  const restAt=(gg,s)=>{const [px,py]=s==='C'?P(gg,-Math.PI/2,.6):P(gg,s==='D'?Math.PI:0,.62);return `<circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="${MET}" stroke="#fff" stroke-width="1.2"/>`};
+  const ak=(gg,tip,ling,w)=>{const from=tip==='M'?Math.PI-0.25:0.25,to=tip==='M'?0.6:Math.PI-0.6,rec=tip==='M'?-0.9:-(Math.PI-0.9),sg=ling?-1:1,tp=P(gg,to*sg,1,2);
+    return `<path d="${arc(gg,from*sg,to*sg)}" fill="none" stroke="${RET}" stroke-width="${w||4}" stroke-linecap="round"/><path d="${arc(gg,-from*sg,rec*sg)}" fill="none" stroke="${MET}" stroke-width="4.5" stroke-linecap="round"/><circle cx="${f1(tp[0])}" cy="${f1(tp[1])}" r="3.5" fill="${RET}"/>`};
+  let s='';
+  const lab=`<text class="glab" x="110" y="14" text-anchor="middle">L</text><text class="glab" x="110" y="146" text-anchor="middle">V</text>`;
+  if(x.two){
+    const a={...g,x:72,rx:32,ry:30},b={...g,x:148,rx:34,ry:31};
+    s+=tooth(a)+tooth(b)+ak(a,'M')+ak(b,'D')+restAt(a,'D')+restAt(b,'M');
+    s+=`<text class="glab" x="22" y="78">M</text><text class="glab" x="190" y="78">D</text>`;
+    return `<svg viewBox="0 0 220 150" role="img" aria-label="${x.n}">${lab}${s}</svg>`;
+  }
+  const base=x.sp==='M'?`<rect x="0" y="40" width="66" height="70" rx="14" fill="var(--gum2)" stroke="var(--gum)"/><text class="glab" x="10" y="80">espaço</text>`:`<rect x="${110+g.rx+4}" y="40" width="${220-(110+g.rx+4)}" height="70" rx="14" fill="var(--gum2)" stroke="var(--gum)"/><text class="glab" x="${110+g.rx+12}" y="80">${x.can||x.cing?'espaço':'extensão'}</text>`;
+  s+=base+tooth(g);
+  if(x.inc){const a=P(g,Math.PI,.3),b=P(g,0,.55);s+=`<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}M${f1(b[0]+7)} ${f1(b[1]-5)}L${f1(b[0])} ${f1(b[1])}L${f1(b[0]+7)} ${f1(b[1]+5)}" stroke="var(--acc)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+  if(x.c==='akers')s+=ak(g,'D')+restAt(g,'M');
+  else if(x.c==='rev')s+=ak(g,'M')+restAt(g,'D');
+  else if(x.c==='ring')s+=`<ellipse cx="${g.x}" cy="${g.y}" rx="${g.rx+2}" ry="${g.ry+2}" fill="none" stroke="${MET}" stroke-width="4"/><path d="${arc(g,-1.15,-0.35)}" fill="none" stroke="${RET}" stroke-width="5" stroke-linecap="round"/>`+restAt(g,'M')+restAt(g,'D');
+  else if(x.c==='rpi'||x.c==='rpa'||x.c==='can'){
+    if(x.c!=='can')s+=`<path d="${arc(g,Math.PI-0.45,Math.PI+0.45,1)}" fill="none" stroke="${MET}" stroke-width="7" stroke-linecap="round"/>`;
+    if(x.c==='rpa')s+=`<path d="${arc(g,Math.PI-0.35,0.85)}" fill="none" stroke="${RET}" stroke-width="4" stroke-linecap="round"/>`;
+    else{const p1=P(g,Math.PI/2+0.15,1,34),p2=P(g,Math.PI/2,1,2),a=P(g,Math.PI/2-0.28,1,2),b=P(g,Math.PI/2+0.28,1,2);
+      s+=`<path d="M${f1(p1[0])} ${f1(p1[1])}L${f1(p2[0])} ${f1(p2[1])}${x.c==='can'?`M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`:''}" stroke="${RET}" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+    s+=restAt(g,x.c==='can'?'C':'M');
+  }
+  else if(x.c==='wire')s+=ak(g,'D',false,2.4)+restAt(g,'M');
+  else if(x.c==='none')s+=restAt(g,'C');
+  s+=`<text class="glab" x="${x.sp==='M'?200:6}" y="${x.sp==='M'?78:60}" text-anchor="${x.sp==='M'?'end':'start'}">${x.sp==='M'?'D':'M'}</text>`;
+  return `<svg viewBox="0 0 220 150" role="img" aria-label="${x.n}">${lab}${s}</svg>`;
+}
+function buildGuide(){
+  $('gg').innerHTML=GUIA.map(x=>`<article class="gc" id="g-${x.c}">${demoSVG(x)}<div class="gb"><h3>${x.n}<span data-use="${x.c}"></span></h3>${x.sub?`<p style="color:var(--mute);margin-top:-4px">${x.sub}</p>`:''}<p>${x.como}</p><dl><dt>Quando indicar</dt><dd>${x.ind}</dd><dt>Quando evitar</dt><dd>${x.evit}</dd></dl></div></article>`).join('');
+  // diagrama das partes
+  const g={x:150,y:105,mx:-1,my:0,bx:0,by:1,rx:62,ry:55,cx:9999};
+  const eq=`<ellipse cx="${g.x}" cy="${g.y}" rx="${g.rx*0.86}" ry="${g.ry*0.86}" fill="none" stroke="var(--acc)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  const [rx,ry]=P(g,0,.62),tp=P(g,Math.PI-0.6,1,3),ret=P(g,Math.PI/2,1,3),rec=P(g,-Math.PI/2,1,3),[cx1,cy1]=[rx-70,ry];
+  const t=(x,y,s,a='start')=>`<text class="glab" style="font-size:13px;fill:var(--ink)" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+  const ln=(x1,y1,x2,y2)=>`<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="var(--mute)" stroke-width="1"/>`;
+  $('partsSvg').innerHTML=`<rect x="0" y="60" width="80" height="90" rx="16" fill="var(--gum2)" stroke="var(--gum)"/>`+
+    `<ellipse cx="${g.x}" cy="${g.y}" rx="${g.rx}" ry="${g.ry}" fill="var(--tooth)" stroke="var(--toothS)" stroke-width="1.5"/>`+eq+
+    `<path d="${arc(g,0.25,Math.PI-0.6)}" fill="none" stroke="var(--ret)" stroke-width="5" stroke-linecap="round"/><path d="${arc(g,-0.25,-(Math.PI-0.9))}" fill="none" stroke="var(--metal)" stroke-width="5.5" stroke-linecap="round"/>`+
+    `<path d="M${f1(rx)} ${f1(ry)}L${f1(cx1)} ${f1(cy1)}" stroke="var(--metal)" stroke-width="6" stroke-linecap="round"/><circle cx="${f1(rx)}" cy="${f1(ry)}" r="7" fill="var(--metal)" stroke="#fff" stroke-width="1.5"/><circle cx="${f1(tp[0])}" cy="${f1(tp[1])}" r="4" fill="var(--ret)"/>`+
+    ln(rx,ry-6,rx+10,24)+t(rx+12,22,'apoio')+
+    ln(cx1+10,cy1-3,40,40)+t(4,36,'conector menor')+
+    ln(ret[0],ret[1]+3,ret[0],192)+t(ret[0],205,'braço retentivo','middle')+
+    ln(tp[0]+3,tp[1]+3,300,180)+t(302,184,'ponta na')+t(302,198,'retenção')+
+    ln(rec[0]+30,rec[1]+4,260,20)+t(262,18,'braço de oposição')+
+    ln(g.x+g.rx*0.86,g.y-8,318,96)+t(320,92,'equador')+t(320,106,'protético');
+}
+function markGuide(R){
+  const use={};for(const a of (R&&R.ab)||[])(use[a.code]=use[a.code]||[]).push(a.n);
+  document.querySelectorAll('[data-use]').forEach(el=>{const c=el.dataset.use,u=use[c];el.textContent=u?'Neste plano: '+[...new Set(u)].join(', '):'';el.closest('.gc').classList.toggle('on',!!u)});
+}
+
+// ---------------- relato do caso ----------------
+const PER={saudavel:'periodonto saudável',gengivite:'gengivite',controlada:'periodontite tratada e controlada',ativa:'periodontite ativa'};
+const TOR={nao:'',peq:'pequeno, sem interferir',grande:'volumoso, interferindo no planejamento'};
+const INC={M:'mesializado',D:'distalizado',V:'vestibularizado',L:'lingualizado'};
+const RET={MV:'mésio-vestibular',V:'médio-vestibular',DV:'disto-vestibular',ML:'mésio-lingual',DL:'disto-lingual'};
+function relato(){
+  const R=LAST,sup=S.arch==='sup',nums=ord(),t=nums.map(T);
+  const pres=nums.filter((n,i)=>t[i].s==='p'),aus=nums.filter((n,i)=>t[i].s==='a'),ext=nums.filter((n,i)=>t[i].s==='x');
+  const L=[];
+  L.push(`Planejamento de prótese parcial removível ${sup?'superior':'inferior'}.`);
+  L.push(pres.length?`Dentes presentes: ${lst(pres)}.`:'Nenhum dente presente na arcada.');
+  if(aus.length)L.push(`Dentes ausentes: ${lst(aus)}.`);
+  if(ext.length)L.push(`Extração indicada: ${lst(ext)}.`);
+  const det=[];
+  nums.forEach((n,i)=>{const x=t[i];if(x.s!=='p')return;const p=[];
+    if(x.inc)p.push(x.inc==='L'&&sup?'palatinizado':INC[x.inc]);
+    if(x.mob)p.push(`mobilidade grau ${x.mob}`);
+    if(x.bone)p.push('perda óssea acentuada');
+    if(x.ret)p.push(`área retentiva ${RET[x.ret]}${sup?'':''}`);
+    if(p.length)det.push(`${n} ${lst(p)}`)});
+  if(det.length)L.push(`Achados nos dentes: ${det.join('; ')}.`);
+  const cond=[PER[S.perio],`higiene ${S.hig}`];
+  if(S.toroS!=='nao')cond.push(`toro palatino ${TOR[S.toroS]}`);
+  if(S.toroI!=='nao')cond.push(`toro mandibular ${TOR[S.toroI]}`);
+  if(!sup)cond.push(`altura lingual de ${S.alt} mm`);
+  if(S.vest)cond.push('fundo de vestíbulo raso');
+  if(!sup&&S.diast)cond.push('diastemas anteriores');
+  if(S.red)cond.push('opção por arco reduzido, sem repor segundos molares');
+  L.push(`Condições bucais: ${lst(cond)}.`);
+  const com=[S.diab&&'diabetes',S.brux&&'bruxismo',S.xero&&'xerostomia',S.tab&&'tabagismo'].filter(Boolean);
+  L.push(com.length?`Comorbidades: ${lst(com)}.`:'Sem comorbidades relatadas.');
+  if(R&&R.cls==='edent')L.push('Arcada totalmente desdentada: indicação de prótese total ou overdenture.');
+  else if(R&&R.cls==='full')L.push('Sem espaços protéticos a repor nesta arcada.');
+  else if(R){
+    L.push(`Classificação: Classe ${KL[R.cls]} de Kennedy${R.mods?`, modificação ${R.mods}`:''}; prótese ${R.support.toLowerCase()}.`);
+    L.push(`Pilares e retentores: ${R.ab.map(a=>`${a.n} com ${({rpi:'grampo RPI',rpa:'grampo RPA'})[a.code]||CN[a.code].charAt(0).toLowerCase()+CN[a.code].slice(1)} e apoio ${restTxt(a.rest,a.n).toLowerCase()}`).join('; ')}.`);
+    if(R.ind.filter(x=>!x.dup).length)L.push(`Retenção indireta: ${R.ind.filter(x=>!x.dup).map(x=>`${x.n} (${restTxt(x.rest,x.n).toLowerCase()})`).join(', ')}.`);
+    L.push(`Conector maior: ${R.conn.name.toLowerCase()}.`);
+  }
+  return L.join(' ');
+}
+function showOrig(){$('orig').textContent=S.caso.m?'Editado por você':'Montado a partir do formulário'}
+function syncRelato(){if(!S.caso.m||!S.caso.t.trim()){S.caso={t:relato(),m:false};$('txt').value=S.caso.t}showOrig()}
+$('txt').addEventListener('input',()=>{const v=$('txt').value;if(!v.trim()){S.caso={t:'',m:false};syncRelato()}else S.caso={t:v,m:true};showOrig();save()});
+$('txt').addEventListener('blur',()=>{if(!$('txt').value.trim()){S.caso.m=false;syncRelato();save()}});
+$('regen').addEventListener('click',()=>{S.caso={t:'',m:false};syncRelato();save()});
+
+// ditado
+let dic=null,ouvindo=false;
+function micUI(on){ouvindo=on;const b=$('mic');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Parar ditado':'Ditar';if(!on)$('live').textContent=''}
+$('mic').addEventListener('click',()=>{
+  if(!dic)return;
+  if(ouvindo){dic.stop().catch(()=>{});return}
+  dic.start().catch(e=>{micUI(false);if(e?.code==='not_granted')$('mic').hidden=true;$('live').textContent=e?.code==='not_granted'?'Microfone não autorizado. Continue digitando.':'Não foi possível iniciar o ditado.'});
+});
+
+// análise pelo Claude
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function md(s){const o=[];let ul=false;for(let ln of esc(s).split('\n')){ln=ln.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const h=ln.match(/^#{1,4}\s+(.*)/),b=ln.match(/^\s*[-*•]\s+(.*)/);if(b){if(!ul){o.push('<ul>');ul=true}o.push('<li>'+b[1]+'</li>');continue}if(ul){o.push('</ul>');ul=false}if(h)o.push('<h3>'+h[1]+'</h3>');else if(ln.trim())o.push('<p>'+ln+'</p>')}if(ul)o.push('</ul>');return o.join('')}
+let sampleFn=null,ctl=null;
+$('ask').addEventListener('click',async()=>{
+  if(!sampleFn)return;const ans=$('ans');
+  ctl=new AbortController();$('ask').disabled=true;$('stop').hidden=false;ans.innerHTML='<p class="hint">Analisando…</p>';
+  const prompt=`Você é um especialista em prótese parcial removível que revisa o planejamento de um cirurgião-dentista brasileiro. Analise o relato e o planejamento abaixo e responda em português do Brasil, objetivo e técnico, usando a nomenclatura brasileira (Kennedy/Applegate, grampos RPI, RPA, Akers, reverso, em anel, Bonwill, arame forjado, conectores maiores, apoios, planos-guia). Baseie-se em McCracken, Todescan e Kliemann. Se o relato contradizer o planejamento automático, aponte e diga qual prevalece. Não invente dados; diga o que falta avaliar no delineador ou no exame.
+
+Use exatamente estas seções com "## ":
+## Avaliação geral
+## Pontos fortes do planejamento
+## Ajustes sugeridos
+## Preparo de boca: pontos de atenção
+## Prognóstico e manutenção
+
+Listas com "- ". Termine com uma linha lembrando que a decisão é do profissional.
+
+Relato do caso:
+"""${$('txt').value.trim()}"""
+
+Planejamento gerado pelo app:
+${planText(LAST)}`;
+  try{
+    const r=await sampleFn(prompt,{signal:ctl.signal,modelTier:'complex',cache:false,onText:({text})=>{ans.innerHTML=md(text)}});
+    ans.innerHTML=md(r.text)+(r.truncated?'<p class="hint">Resposta cortada pelo limite de tamanho.</p>':'');
+  }catch(e){
+    if(ctl?.signal.aborted)ans.innerHTML+='<p class="hint">Análise interrompida.</p>';
+    else ans.innerHTML=(e?.text?md(e.text):'')+`<p class="err">${e?.code==='not_granted'?'Permissão para usar o Claude foi negada.':e?.code==='rate_limited'?'Muitas análises seguidas. Aguarde e tente de novo.':'Não foi possível concluir a análise. Tente de novo.'}</p>`;
+  }finally{$('ask').disabled=false;$('stop').hidden=true;ctl=null}
+});
+$('stop').addEventListener('click',()=>ctl?.abort());
+if(window.claude?.use){
+  window.claude.use('sample').then(f=>{if(f){sampleFn=f;$('ask').hidden=false}}).catch(()=>{});
+  window.claude.use('dictation').then(d=>{if(!d)return;dic=d;$('mic').hidden=false;
+    d.onPartial(({text})=>{$('live').textContent=text||''});
+    d.onFinal(({text})=>{$('live').textContent='';const x=(text||'').trim();if(!x)return;const a=$('txt');a.value=a.value+(a.value&&!/\s$/.test(a.value)?' ':'')+x;S.caso={t:a.value,m:true};showOrig();save()});
+    d.onState(({state})=>micUI(state==='listening'));
+  }).catch(()=>{});
+}
+
+$('arch').addEventListener('click',e=>{const g=e.target.closest('.tg');if(!g)return;act(+g.dataset.n)});
+$('arch').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.tg');if(!g)return;e.preventDefault();act(+g.dataset.n);requestAnimationFrame(()=>document.querySelector(`.tg[data-n="${g.dataset.n}"]`)?.focus())});
+function act(n){S.sel=n;if(S.mode==='q'){const t=T(n);setT(n,{s:t.s==='p'?'a':'p'})}update()}
+$('aSup').addEventListener('click',()=>{S.arch='sup';S.sel=null;update()});
+$('aInf').addEventListener('click',()=>{S.arch='inf';S.sel=null;update()});
+$('mQ').addEventListener('click',()=>{S.mode='q';update()});
+$('mD').addEventListener('click',()=>{S.mode='d';update()});
+$('perio').addEventListener('change',e=>{S.perio=e.target.value;update()});
+$('hig').addEventListener('change',e=>{S.hig=e.target.value;update()});
+for(const k of ['toroS','toroI'])$(k).addEventListener('change',e=>{S[k]=e.target.value;update()});
+$('alt').addEventListener('input',e=>{S.alt=e.target.value===''?0:+e.target.value;update()});
+for(const k of ['vest','diast','red','diab','brux','xero','tab'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;update()});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=PRE[b.dataset.p];if(p.arch)S.arch=p.arch;S[S.arch]=JSON.parse(JSON.stringify(p.t));S.sel=null;update()}));
+buildGuide();
+update();
+}
+</script>
+</body>
+</html>
